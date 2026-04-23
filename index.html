@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <title>...</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background-color: #ffffff;
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #hiddenButton {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      background-color: transparent;
+      border: none;
+      cursor: default; /* Geen pointer, zodat het nog moeilijker is */
+      z-index: 1000;
+    }
+
+    #gameContainer {
+      display: none;
+      text-align: center;
+      padding: 40px;
+      border: 1px solid #eee;
+      border-radius: 10px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+    }
+
+    input {
+      padding: 10px;
+      width: 50px;
+      font-size: 1.2rem;
+      border: 1px solid #ccc;
+      margin: 10px;
+      outline: none;
+    }
+
+    button.check {
+      padding: 10px 20px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <button id="hiddenButton"></button>
+
+  <div id="gameContainer">
+    <div id="question" style="font-size: 2rem; margin-bottom: 20px;"></div>
+    <input type="number" id="answer" autocomplete="off">
+    <br>
+    <button class="check" onclick="checkAnswer()">?</button>
+  </div>
+
+  <script>
+    const btn = document.getElementById("hiddenButton");
+    const container = document.getElementById("gameContainer");
+
+    function moveButton() {
+      const x = Math.floor(Math.random() * (window.innerWidth - 60));
+      const y = Math.floor(Math.random() * (window.innerHeight - 60));
+      btn.style.left = x + "px";
+      btn.style.top = y + "px";
+    }
+
+    function generateSixQuestion() {
+      const types = ['plus', 'min', 'keer'];
+      const type = types[Math.floor(Math.random() * types.length)];
+      let a, b, som;
+
+      if (type === 'plus') {
+        a = Math.floor(Math.random() * 7);
+        b = 6 - a;
+        som = `${a} + ${b}`;
+      } else if (type === 'min') {
+        b = Math.floor(Math.random() * 15) + 1;
+        a = 6 + b;
+        som = `${a} - ${b}`;
+      } else {
+        const factoren = [[1,6], [2,3], [3,2], [6,1]];
+        const set = factoren[Math.floor(Math.random() * factoren.length)];
+        som = `${set[0]} * ${set[1]}`;
+      }
+      document.getElementById("question").innerText = som;
+    }
+
+    moveButton();
+
+    btn.addEventListener("click", function() {
+      generateSixQuestion();
+      container.style.display = "block";
+      btn.style.display = "none";
+    });
+
+    function checkAnswer() {
+      const val = parseInt(document.getElementById("answer").value);
+      if (val === 6) {
+        document.body.innerHTML = '<h1 style="font-size: 5rem;">✔️</h1>';
+      } else {
+        // Bij een fout antwoord verversen we alles of wissen we het veld
+        document.getElementById("answer").value = "";
+      }
+    }
+  </script>
+</body>
+</html>
